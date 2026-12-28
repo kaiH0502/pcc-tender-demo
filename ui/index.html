@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PCC Demo｜標案工作台</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><div class="wrap top"><strong class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#b8ebcf"/><path d="M7 9H25M7 15H19M7 21H13M17 22L20 25L26 17" stroke="#15443f" stroke-width="2.5"/></svg>PCC <span>DEMO</span></strong>
+<nav><button id="list" class="on">標案清單</button><button id="edit">初篩規則</button></nav>
+<div class="end"><a id="sheet" hidden target="_blank" rel="noreferrer">開啟試算表 ↗</a><button id="connect">連接 Google</button></div></div></header>
+<main class="wrap">
+<div id="alert" role="status" hidden></div>
+<section id="work">
+<div class="line"><div><div class="eyebrow" id="mode">本機示範</div><h1>標案清單</h1></div>
+<div class="actions"><input aria-label="公告日期" type="date" id="day"><button id="fetch" class="primary">抓取公告</button></div></div>
+<div id="first" class="hint">先用範例試算，或選擇日期抓取真實公告。按「連接 Google」即可初始化獨立報表。</div>
+<small id="snapshotNote"></small><details class="sources"><summary id="sourceTitle">資料來源</summary><div id="sourceList"></div><label class="file">匯入臺北住都公開網頁（HTML）<input type="file" id="html" accept=".html,.htm"></label></details>
+<div class="metrics" id="metrics"></div>
+<div class="line tools"><div class="actions"><input id="search" type="search" placeholder="搜尋案名、機關、案號" aria-label="搜尋"><button id="switch">切換範例</button></div>
+<div class="actions"><button id="export">匯出全部 CSV</button><button id="passed">匯出通過 CSV</button><button id="sync" class="primary">同步報表</button></div></div>
+<div class="panel scroll"><table><thead><tr><th>初篩</th><th>分數</th><th>案名與機關</th><th>來源與類型</th><th>截止投標</th><th>預算（元）</th></tr></thead><tbody id="rows"></tbody></table><p id="empty" hidden>沒有符合條件的公告。</p></div>
+<div class="line foot"><small id="result"></small><div class="actions"><button id="prev">上一頁</button><button id="next">下一頁</button></div></div>
+</section>
+<section id="rules" hidden>
+<div class="line"><div><div class="eyebrow">規則管理</div><h1>初篩規則</h1></div><div class="actions"><button id="undo">還原上一版</button><button id="reset">載入預設</button><label class="file">匯入 JSON<input id="import" type="file" accept=".json"></label><button id="download">匯出規則給 AI ↓</button></div></div>
+<div class="panel settings"><div id="general" class="fields"></div><div id="channels" class="actions"></div><div id="hard" class="fields"></div>
+<details><summary>分組上限與 V2 保護機制</summary><div class="fields" id="caps"></div><div class="fields" id="v2"></div></details>
+<details><summary>怎麼計分？如何和 AI 討論？</summary><div id="guide"></div><p>匯出檔只有規則。請 AI 先說明影響，再依原結構回傳完整 JSON。匯入後先試算，確認後才套用。</p></details></div>
+<div class="editor"><div><div class="line tools"><input id="filter" type="search" aria-label="搜尋規則" placeholder="搜尋規則或關鍵字"><button id="newrule">＋ 新增規則</button></div><div id="ruleList"></div></div>
+<aside class="panel"><h2>試算與比對</h2><p>用目前清單回測。也可以輸入一個案名，檢查分數與命中原因。</p>
+<label>測試案名<input id="trial" value="公務電腦及印表機租賃案"></label><label>機關<input id="agency" value="示範市政府"></label><label>預算（元）<input type="number" min="0" id="budget" value="372000"></label>
+<div class="actions"><button id="preview">預覽差異</button><button id="save" class="primary" disabled>儲存並重算</button></div><div id="diff"></div></aside></div>
+</section>
+<dialog id="consent"><h2>建立獨立 Google 工作區</h2><p id="accountInfo">請使用要做示範的 Google 帳號。Google clasp 會開啟授權頁，請先核對帳號與權限。此操作會建立私人試算表、JSON 暫存檔與報表選單。</p><p>之後每次成功抓取採購網，都會更新這份試算表的四個分頁。若只使用本機，可直接取消。</p><div class="actions"><button id="cancel">取消</button><button id="confirm" class="primary">登入並初始化</button></div></dialog>
+</main><script src="/app.js"></script></body></html>

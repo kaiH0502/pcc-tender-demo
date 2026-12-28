@@ -1,0 +1,1096 @@
+{
+  "schema": 1,
+  "version": "ABC-ADMISSION-R6V2-2",
+  "guide": [
+    "只回傳符合原結構的 JSON，不要產生程式或憑證。每條規則按案名比對一次，agency 只比對機關。keywords 用純文字，patterns 是預設進階式，只能刪減。",
+    "一般關鍵字採子字串，忽略空白、大小寫，臺視為台。requireAny 至少命中一項，unless 命中即略過該條。特定業務另受下方內建情境約束。",
+    "high、specific、negative 分組累加後套上限，其餘各組取最高值。高訊號抵銷負分，特定業務抵銷土木負分，純可行性抵銷設備負分。高訊號或特定業務搭配領域或促參，加 combination 分。總分 0–100。",
+    "達 threshold、high 通道、protect 通道、V2 任一通過。V2 為獨立保護分，不加入 R6。硬排除優先於硬納入，再套用一般通道。公告狀態另行判斷。",
+    "建議回測設備租賃、土地委託經營、清運三類。新增規則請用新的英文 id、現有 group，patterns 留空。"
+  ],
+  "threshold": 45,
+  "combination": 12,
+  "caps": {
+    "high": 85,
+    "specific": 55,
+    "domain": 18,
+    "professional": 10,
+    "generic": 6,
+    "agency": 4,
+    "negative": 55
+  },
+  "channels": {
+    "weighted": true,
+    "high": true,
+    "protect": true,
+    "v2": true
+  },
+  "hardExclude": [],
+  "hardInclude": [],
+  "rules": [
+    {
+      "id": "valuation",
+      "label": "估價查估",
+      "group": "high",
+      "points": 70,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "估價",
+        "鑑價",
+        "鑒價",
+        "查估"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "solicitation",
+      "label": "招商",
+      "group": "high",
+      "points": 65,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "招商"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "rights_finance",
+      "label": "權利與財務",
+      "group": "specific",
+      "points": 45,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "權利變換",
+        "權值分配",
+        "共同負擔",
+        "租賃策略"
+      ],
+      "patterns": [
+        "抵價地.*(?:價值|評估)",
+        "收益(?:評估|資本化)",
+        "財務(?:可行性|模型|評估|試算|計畫)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "asset_advisory",
+      "label": "資產營運顧問",
+      "group": "specific",
+      "points": 40,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "資產活化",
+        "營運規劃",
+        "營運模式",
+        "經營主體",
+        "履約專案"
+      ],
+      "patterns": [
+        "市場(?:研究|調查|租金)",
+        "投資(?:評估|分析)",
+        "(?:營運|經營|物業管理)",
+        "履約(?:管理|專案管理)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "land_planning",
+      "label": "土地規劃",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "用地取得",
+        "土地利用",
+        "重劃作業",
+        "通盤檢討",
+        "主要計畫",
+        "細部計畫",
+        "區域修訂",
+        "用途變更",
+        "多目標申請"
+      ],
+      "patterns": [
+        "變更(?:為|編定)",
+        "發展(?:定位|推動指引)",
+        "都市計畫.*變更",
+        "變更.*都市計畫"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "participation",
+      "label": "民間參與",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "民間參與",
+        "促參",
+        "興建移轉營運",
+        "興建營運移轉"
+      ],
+      "patterns": [
+        "(?:^|[^A-Za-z])(?:BOT|ROT|BTO)(?![A-Za-z])",
+        "公開徵求.*(?:出資人|投資人|實施者)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "regional_strategy",
+      "label": "區域策略",
+      "group": "specific",
+      "points": 35,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "策略研究",
+        "戰略規劃",
+        "發展策略",
+        "情勢分析",
+        "市港再生",
+        "港區再生"
+      ],
+      "patterns": [
+        "分析(?:季報|年報)",
+        "轉型.*研究"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "property_context",
+      "label": "不動產領域",
+      "group": "domain",
+      "points": 18,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "不動產",
+        "土地",
+        "用地",
+        "地號",
+        "房地",
+        "建物",
+        "都市更新",
+        "都更",
+        "市地重劃",
+        "區段徵收",
+        "抵價地",
+        "住宅",
+        "都市計畫",
+        "特定區",
+        "地上權",
+        "資產",
+        "租賃",
+        "商業空間",
+        "場館",
+        "運動館",
+        "運動中心",
+        "體育館",
+        "園區",
+        "基地",
+        "市場",
+        "商場",
+        "店鋪",
+        "店舖",
+        "停車場",
+        "旅館",
+        "糖廠",
+        "文化園區",
+        "漁港",
+        "鐵路地下化",
+        "車站",
+        "場站",
+        "體育場",
+        "訓練室",
+        "殯儀館",
+        "公園",
+        "肉品處理場",
+        "廳舍",
+        "建築物",
+        "廠房",
+        "辦公大樓",
+        "商業大樓",
+        "物流中心",
+        "倉儲中心",
+        "空間",
+        "場地",
+        "活動中心",
+        "遊客中心",
+        "圖書館",
+        "露營場",
+        "遊憩區",
+        "販賣店",
+        "鄉村地區",
+        "轉運站",
+        "客運站",
+        "航廈",
+        "資源回收廠",
+        "養殖區",
+        "養殖場",
+        "魚塭",
+        "生產區",
+        "漁業區",
+        "工廠",
+        "泳池",
+        "游泳池",
+        "歷史建築",
+        "場域",
+        "社宅",
+        "工業園區",
+        "科學園區",
+        "科學工業園區",
+        "南科",
+        "竹科",
+        "中科",
+        "納骨塔",
+        "儲槽",
+        "冷凍槽",
+        "球槽",
+        "地熱",
+        "新市鎮",
+        "停車"
+      ],
+      "patterns": [
+        "國土(?:計畫|規劃)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "regional_context",
+      "label": "區域領域",
+      "group": "domain",
+      "points": 18,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "產業",
+        "經濟",
+        "區域",
+        "城市",
+        "市港",
+        "港區",
+        "廊帶",
+        "地方創生",
+        "產經"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "professional",
+      "label": "專業服務",
+      "group": "professional",
+      "points": 10,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "顧問",
+        "專業服務",
+        "技術服務",
+        "委外作業"
+      ],
+      "patterns": [
+        "委託.*服務"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "generic",
+      "label": "一般服務",
+      "group": "generic",
+      "points": 6,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "規劃",
+        "研究",
+        "評估",
+        "分析",
+        "計畫",
+        "服務",
+        "作業",
+        "輔導"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "agency",
+      "label": "機關加分",
+      "group": "agency",
+      "points": 4,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "捷運",
+        "台灣電力",
+        "臺灣電力",
+        "台電",
+        "中華電",
+        "住都中心",
+        "國產署",
+        "國有財產",
+        "農田水利",
+        "城鄉",
+        "石油",
+        "糖業",
+        "鐵路",
+        "港務",
+        "銀行",
+        "自來水",
+        "資產",
+        "菸酒",
+        "交通部",
+        "產業園區"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "civil_technical",
+      "label": "土木工程",
+      "group": "negative",
+      "points": -35,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "下水道",
+        "污水",
+        "雨水",
+        "海放",
+        "水質水量",
+        "自動連續監測",
+        "道路復舊",
+        "橋梁",
+        "耐震",
+        "設計監造",
+        "環境監測",
+        "環評承諾"
+      ],
+      "patterns": [
+        "道路.*工程"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "equipment",
+      "label": "設備",
+      "group": "negative",
+      "points": -40,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "系統建置",
+        "電力系統"
+      ],
+      "patterns": [
+        "設備(?:採購|設置|裝設|租賃)",
+        "監測.*設備",
+        "設備.*監測"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "routine",
+      "label": "例行服務",
+      "group": "negative",
+      "points": -40,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "清潔",
+        "清運",
+        "保全",
+        "除草",
+        "抄表",
+        "維修",
+        "修繕",
+        "保養",
+        "教育訓練",
+        "課程規劃",
+        "活動規劃",
+        "燈會",
+        "晚會",
+        "印刷"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "land_yield_activation",
+      "label": "活化收益",
+      "group": "specific",
+      "points": 40,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "財務槓桿",
+        "決策系統模型"
+      ],
+      "patterns": [
+        "活化.*收益",
+        "收益.*活化",
+        "多元.*(?:財務槓桿|決策.*模型)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "property_value_assessment",
+      "label": "資產價值評估",
+      "group": "specific",
+      "points": 45,
+      "enabled": true,
+      "protect": false,
+      "keywords": [],
+      "patterns": [
+        "(?:不動產|房地|土地|建物|租金|回饋|更新前後).*價值評估",
+        "價值評估.*(?:不動產|房地|土地|建物)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "land_statutory_service",
+      "label": "土地法定服務",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "個案變更",
+        "興辦事業計畫",
+        "住宅政策",
+        "家戶清查"
+      ],
+      "patterns": [
+        "土地使用.*變更",
+        "使用分區.*變更",
+        "(?:養殖區|養殖場|魚塭).*(?:調整|變更|範圍|規劃)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "facility_feasibility",
+      "label": "設施可行性",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "需求可行性",
+        "先期規劃",
+        "初步計畫"
+      ],
+      "patterns": [
+        "可行性(?:評估|研究)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "property_lease_sale",
+      "label": "不動產租售",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "招租",
+        "標租",
+        "公開出租",
+        "公開標售",
+        "標售",
+        "出售",
+        "租賃案",
+        "出租案"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "public_lease_notice",
+      "label": "公開標租",
+      "group": "specific",
+      "points": 45,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "公開標租"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "facility_operator",
+      "label": "委託經營",
+      "group": "specific",
+      "points": 45,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "委託營運",
+        "營運移轉",
+        "興建營運移轉",
+        "委外經營"
+      ],
+      "patterns": [
+        "委託經營(?:管理)?",
+        "民間自行規劃.*參與"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "development_environment_information",
+      "label": "開發環境資訊",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [],
+      "patterns": [
+        "環境影響評估.*(?:差異分析|變更)",
+        "開發.*供給"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "specific_industry_space_supply",
+      "label": "產業空間供給",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "新建",
+        "擴建",
+        "增建"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "substantive_development_operation_study",
+      "label": "綜合開發研究",
+      "group": "specific",
+      "points": 45,
+      "enabled": true,
+      "protect": false,
+      "keywords": [],
+      "patterns": [
+        "綜合開發.*(?:評估|委託|技術服務|顧問)",
+        "(?:評估|委託|技術服務|顧問).*綜合開發",
+        "營運方向.*可行性評估"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "general_feasibility_early_study",
+      "label": "一般可行性",
+      "group": "specific",
+      "points": 30,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "先期規劃"
+      ],
+      "patterns": [
+        "可行性(?:評估|研究)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "specific_asset_permission_trade",
+      "label": "資產許可交易",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "合作經營"
+      ],
+      "patterns": [
+        "合法化.*申請",
+        "(?:店鋪|店舖|販賣店).*招標"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "participation_project_management",
+      "label": "促參專管",
+      "group": "specific",
+      "points": 40,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "專案管理",
+        "履約管理",
+        "專案技術管理"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "specific_spatial_overall_plan",
+      "label": "空間整體規劃",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "整體規劃",
+        "都市設計綱要",
+        "發展策略"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "station_contract_operation",
+      "label": "場站履約",
+      "group": "specific",
+      "points": 40,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "履約管理",
+        "專案管理",
+        "營運準備",
+        "移轉"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "production_land_adjustment",
+      "label": "生產用地",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "土地配置",
+        "開發",
+        "用地變更",
+        "合法化",
+        "輔導"
+      ],
+      "patterns": [
+        "調整.*規劃"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "venue_operation_management",
+      "label": "場館營運",
+      "group": "specific",
+      "points": 40,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "營運管理"
+      ],
+      "patterns": [
+        "委外.*經營",
+        "委託.*經營",
+        "專業.*經營"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "housing_park_asset_management",
+      "label": "社宅園區管理",
+      "group": "specific",
+      "points": 40,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "管理維護",
+        "事務管理",
+        "物業管理",
+        "租賃業務",
+        "開發專案",
+        "專業諮詢"
+      ],
+      "patterns": [
+        "開發計畫.*(?:專管|專案管理)"
+      ],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "land_inventory_value",
+      "label": "土地清查",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "調查",
+        "清查",
+        "整理"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "asset_supply_expansion",
+      "label": "資產供給擴充",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "增設",
+        "新建",
+        "興建",
+        "開發",
+        "擴建"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "finance_operation_research",
+      "label": "財務營運研究",
+      "group": "specific",
+      "points": 40,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "研究",
+        "評估",
+        "可行性研究",
+        "試運行",
+        "營運模式"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "regional_asset_linkage",
+      "label": "區域資源串聯",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": true,
+      "keywords": [
+        "盤點",
+        "資源串聯",
+        "營運管理"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    },
+    {
+      "id": "property_commissioned_sale",
+      "label": "不動產代售",
+      "group": "specific",
+      "points": 36,
+      "enabled": true,
+      "protect": false,
+      "keywords": [
+        "讓售",
+        "代售",
+        "代理銷售",
+        "代銷",
+        "銷售代理"
+      ],
+      "patterns": [],
+      "requireAny": [],
+      "unless": []
+    }
+  ],
+  "v2": {
+    "DIRECT": [
+      "不動產估價",
+      "估價服務",
+      "地上權",
+      "招商顧問",
+      "招商作業",
+      "促參",
+      "民間參與",
+      "查估",
+      "權利變換",
+      "聯合開發",
+      "土地開發",
+      "資產活化",
+      "包租",
+      "代租代管",
+      "收益評估",
+      "營運移轉",
+      "招商策略",
+      "招商規劃"
+    ],
+    "CORE": [
+      "不動產",
+      "土地",
+      "基地",
+      "商辦",
+      "辦公室",
+      "廠房",
+      "廠辦",
+      "工業地產",
+      "產業園區",
+      "科學園區",
+      "物流中心",
+      "物流園區",
+      "倉儲",
+      "資料中心",
+      "都市更新",
+      "都更",
+      "都市計畫",
+      "捷運",
+      "聯開",
+      "TOD",
+      "地上權",
+      "商場",
+      "零售",
+      "旅館",
+      "飯店",
+      "公有房舍",
+      "公有土地",
+      "公有資產",
+      "土地使用分區"
+    ],
+    "ACTION": [
+      "顧問",
+      "規劃",
+      "評估",
+      "估價",
+      "招商",
+      "查估",
+      "可行性",
+      "財務分析",
+      "財務評估",
+      "市場分析",
+      "市場調查",
+      "委託研究",
+      "開發",
+      "活化",
+      "標售",
+      "租賃",
+      "營運模式",
+      "履約管理",
+      "通盤檢討",
+      "技術服務",
+      "促參",
+      "民間參與",
+      "專業服務"
+    ],
+    "AGENCIES": [
+      "捷運",
+      "台灣電力",
+      "台電",
+      "中華電",
+      "住都中心",
+      "國產署",
+      "農田水利",
+      "城鄉",
+      "石油",
+      "糖業",
+      "鐵路",
+      "港務",
+      "銀行",
+      "自來水",
+      "資產",
+      "菸酒",
+      "交通部"
+    ],
+    "EXCLUDES": [
+      "活動規劃",
+      "旅遊規劃",
+      "導覽",
+      "出國考察",
+      "教育訓練",
+      "課程規劃",
+      "保全",
+      "巡檢",
+      "維護",
+      "新裝",
+      "裝工作",
+      "修工作",
+      "搶修",
+      "大修",
+      "改善",
+      "改裝",
+      "維修",
+      "整修",
+      "裝修",
+      "修復",
+      "修繕",
+      "檢修",
+      "保養",
+      "汰換",
+      "檢測",
+      "修補",
+      "清運",
+      "清潔",
+      "清除",
+      "策展",
+      "佈展",
+      "展覽",
+      "展示",
+      "布置",
+      "參展",
+      "人孔",
+      "人手孔",
+      "手孔蓋",
+      "人孔蓋",
+      "行銷",
+      "宣導",
+      "推廣",
+      "輔導",
+      "抄表",
+      "除草",
+      "砍伐",
+      "修剪",
+      "燈會",
+      "晚會",
+      "印品",
+      "印刷",
+      "編印",
+      "文書處理",
+      "地下水",
+      "防水工作",
+      "演習",
+      "排練",
+      "演練",
+      "油漆工作",
+      "捆紮"
+    ],
+    "BUDGET_MIN": 1000000,
+    "SCORE_MIN": 50,
+    "points": {
+      "DIRECT": 70,
+      "CORE": 25,
+      "ACTION": 25,
+      "AGENCIES": 15,
+      "budget": 5,
+      "EXCLUDES": -80
+    },
+    "pathsEnabled": true
+  },
+  "reference": {
+    "note": "以下是引擎的固定條件說明，僅供 AI 參考，不會執行匯入檔的程式碼。改寫內建條件須更新 lib/engine.cjs。",
+    "propertyOrParticipation": [
+      "rights_finance",
+      "asset_advisory",
+      "land_planning"
+    ],
+    "propertyOnly": [
+      "land_yield_activation",
+      "land_statutory_service",
+      "facility_feasibility",
+      "property_lease_sale",
+      "development_environment_information"
+    ],
+    "context": [
+      "function contextOk(id, title, property, regional, participation, matched) {",
+      "switch (id) {",
+      "case 'regional_strategy': return regional;",
+      "case 'participation': return property || t('規劃|研究|可行性|財務|投資|履約|前置作業', title);",
+      "case 'specific_industry_space_supply': return t('(?:生技|生醫|生物醫學|產業|工業|商業|物流).{0,16}(?:大樓|廠房|辦公|商場|商店|倉儲|物流中心)|(?:廠房|辦公大樓|商業大樓|商場|倉儲中心).{0,16}(?:生技|生醫|生物醫學|產業|工業|商業|物流)', title);",
+      "case 'specific_asset_permission_trade': return (t('露營場', title) && t('合法化.*申請', title)) || t('(?:店鋪|店舖|販賣店).*招標', title) || (t('空間|場地|廠房|房地|土地|店鋪|店舖|販賣店', title) && t('合作經營', title));",
+      "case 'general_feasibility_early_study': return !matched.some(function (m) { return m.id === 'facility_feasibility'; });",
+      "case 'participation_project_management': return participation;",
+      "case 'specific_spatial_overall_plan': return (t('鄉村地區|遊憩區|土地|基地|空間|場地', title) && t('整體規劃', title)) || (t('新市鎮|特定區', title) && t('都市設計綱要', title)) || (t('停車', title) && t('發展策略', title));",
+      "case 'station_contract_operation': return t('轉運站|客運站|場站|航廈', title);",
+      "case 'production_land_adjustment': return (t('生產區|養殖區|養殖場|魚塭|漁業區', title) && t('調整|土地配置|開發|規劃', title)) || (t('特定工廠|工廠', title) && t('用地變更|合法化|輔導', title));",
+      "case 'venue_operation_management': return t('泳池|游泳池|歷史建築|場館|場域|空間|場地|館舍|運動|公園|遊客中心|活動中心|驛站|[一-龥ぁ-ゖァ-ヺA-Za-z0-9]{1,12}[之の]驛', title);",
+      "case 'housing_park_asset_management': return (t('社會住宅|社宅', title) && t('管理維護|事務管理|物業管理', title)) || (t('園區', title) && t('租賃業務|開發專案|專業諮詢|開發計畫.*(?:專管|專案管理)', title));",
+      "case 'land_inventory_value': return t('土地|用地', title) && t('調查|清查|整理', title);",
+      "case 'asset_supply_expansion': return (t('商業空間|商場|停車場|納骨塔', title) && t('增設|新建|興建', title)) || (t('工業.*園區|產業.*園區', title) && !t('科學工業園區', title) && t('開發|擴建', title)) ||",
+      "(t('科學園區|科學工業園區|南科|竹科|中科', title) && t('土地開發|園區[（(]?含?擴建|園區(?:開發|擴建)|(?:南科|竹科|中科)(?:園區)?(?:開發|擴建)|擴建.*(?:科學園區|科學工業園區)', title));",
+      "case 'finance_operation_research': return (t('財源籌措|籌措財源|永續債', title) && t('研究|評估', title)) || (t('儲槽|冷凍槽|球槽|地熱', title) && t('可行性(?:研究|評估)|投資.*(?:研究|評估)|(?:研究|評估).*投資', title)) || (t('資產|生產|場域|園區', title) && t('試運行|營運模式', title));",
+      "// Only a sellable property target counts (not broad context such as 園區/公園/市場/場地), and movable goods never do.",
+      "case 'property_commissioned_sale': return t('住宅|社宅|房地|房屋|土地|建物|廠房|不動產|地號|店鋪|店舖|辦公大樓|商業大樓|公寓', title) &&",
+      "!t('車輛|車|設備|器材|機具|物品|物資|報廢|廢料|廢鐵|廢棄', title);",
+      "case 'regional_asset_linkage': return (t('糖業.*鐵道|糖.*鐵道', title) && t('盤點|資源串聯', title)) || (t('場域', title) && t('營運管理', title));",
+      "}",
+      "if (PROPERTY_REQUIRED.indexOf(id) >= 0) return property || participation;",
+      "if (PROPERTY_ONLY.indexOf(id) >= 0) return property;",
+      "return true;",
+      "}"
+    ],
+    "v2logic": [
+      "var V2_INFRA = /(下水道|污水|雨水|海放|水質水量|自動連續監測|橋梁防落|景觀工程|道路工程)/;",
+      "var V2_CORE_SERVICE = /(不動產估價|查估|權利變換|招商顧問|招商作業|招商規劃|招商策略|委外招商|招商輔導|營運規劃|营運規劃|資產活化|市場研究|財務可行性|租賃策略|地上權|收益評估)/;",
+      "var V2_PPP = function (n) { return /(民間參與|BOT|ROT)/i.test(n) && /(規劃|研究|可行性|財務|投資|履約)/.test(n) && !/(工程施工|施工承攬|設備設置|設備採購|設備裝設|設備租賃|水質水量|自動連續監測)/.test(n); };",
+      "function v2Paths(raw) {",
+      "var n = String(raw).replace(/\\s+/g, ''), s = {",
+      "regionalStrategy: /(產業|經濟|區域|城市|市港|港區|廊帶|地方創生)/.test(n) && /(策略研究|戰略規劃|發展策略規劃|轉型.*研究|經濟發展.*研究|市港再生|港區再生)/.test(n),",
+      "facilityCommercial: /(運動館|運動中心|體育館|場館|園區|基地|館舍|會館|市場|商店|商場|文化.*空間)/.test(n) && /(營運規劃|委外招商|招商輔導|營運模式|招商策略|營運建置|經營主體型態評估|ROT|BOT)/i.test(n),",
+      "housingPolicy: /(住宅計畫|住宅政策|居住水準)/.test(n) && /(財務計畫|政策研擬|政策.*研究|家戶清查)/.test(n),",
+      "propertyLease: /(店鋪|店舖|房地|土地|不動產|商業空間|社會住宅)/.test(n) && /(招租|標租|公開出租)/.test(n),",
+      "publicInvestor: /(都市更新|都更|土地|基地)/.test(n) && /公開徵求.*(出資人|投資人|實施者)/.test(n),",
+      "valuationPolicy: /都市更新/.test(n) && /工程造價.*(要項|修訂)/.test(n),",
+      "assetOperations: /(運動館|運動中心|運動場館|體育館|網球場|停車場|會館|物產館|公有.*市場)/.test(n) && /(營運|經營|物業管理)/.test(n) && !/(設施設備|電力系統|設備設置|設計監造|建置可行性)/.test(n),",
+      "landUseStudy: /(糖廠|文化園區|歷史場域)/.test(n) && /土地利用/.test(n) && /(研究|規劃|發展)/.test(n),",
+      "spatialDevelopment: /(市地重劃|國土規劃|閒置空地|公園用地|觀光廊帶|鐵路地下化)/.test(n) && /(重劃作業|應用分析|發展定位|多目標申請|先期評估規劃|發展推動指引)/.test(n),",
+      "assetContractAdvisory: /(醫院|航空貨運|貨運站|運動場館)/.test(n) && /履約管理/.test(n) && /(顧問|委託專業|委託營運)/.test(n),",
+      "retailPositioning: /公有.*零售/.test(n) && /(特色定位|定位分類|經營主體)/.test(n),",
+      "statutoryPlanning: ((/(國土(?:計畫|規劃)|都市計畫|(?:國家公園|農村再生|漁港(?:區域)?|特定區).{0,8}計畫)/.test(n) && /(通盤檢討|主要計畫|細部計畫|總體計畫|計畫.*修訂|區域修訂|(?:變更|修訂).*計畫)/.test(n)) || (/(用地|土地|地號)/.test(n) && /(變更為|變更編定|用途變更)/.test(n))) && !/(工程施工|工程委託設計|工程委託規劃設計|設備設置|設備採購|檢測|維護|清潔|系統建置|土地重劃區環境監測)/.test(n),",
+      "landAcquisitionAdvisory: /用地取得/.test(n) && /(委託.*(?:服務|作業)|取得.*(?:作業|服務))/.test(n) && !/(工程施工|施工承攬|設備採購)/.test(n),",
+      "parcelBotAdvisory: /(地號|用地|停\\d+|停車場|房地|土地|基地|建物|地塊)/.test(n) && /BOT/i.test(n) && /(前置作業|履約管理|先期規劃|可行性|顧問|專業服務)/.test(n) && !/(工程施工|施工承攬|設備採購|設備裝設|設備租賃)/.test(n),",
+      "regionalEconomyAnalysis: /(區域|產經|產業|經濟發展|經濟情勢|產業經濟)/.test(n) && /(情勢分析|分析(?:季報|年報|報告)|(?:區域|產業|經濟).*分析.*報告|經濟發展.*分析)/.test(n) && !/(設備|培訓|教育訓練|考察|行銷活動|系統建置)/.test(n),",
+      "publicInfrastructureParticipationStudy: V2_PPP(n)",
+      "};",
+      "var pureInfrastructure = V2_INFRA.test(n) && !V2_CORE_SERVICE.test(n) && !V2_PPP(n);",
+      "return { excluded: pureInfrastructure, paths: Object.keys(s).filter(function (k) { return s[k]; }) };",
+      "}",
+      "function hits(text, words) { var h = String(text || '').toLowerCase(), out = []; words.forEach(function (w) { if (h.indexOf(w.toLowerCase()) >= 0 && out.indexOf(w) < 0) out.push(w); }); return out; }",
+      "function frozenV2(title, agency, budget) {",
+      "var d = hits(title, V2.DIRECT), c = hits(title, V2.CORE), a = hits(title, V2.ACTION), g = hits(agency, V2.AGENCIES), x = hits(title, V2.EXCLUDES), score = 0;",
+      "if (d.length) score += 70; if (c.length) score += 25; if (a.length) score += 25; if (g.length) score += 15;",
+      "if (Number(budget || 0) >= V2.BUDGET_MIN) score += 5; if (x.length) score -= 80;",
+      "var gate = d.length > 0 || (c.length > 0 && a.length > 0) || (g.length > 0 && a.length > 0);",
+      "var eligible = gate && !x.length && score >= V2.SCORE_MIN, p = v2Paths(title);",
+      "if (p.excluded) eligible = false; else if (p.paths.length) eligible = true;",
+      "return { eligible: eligible, score: score, paths: p.paths, excludedInfrastructure: p.excluded, excludeHits: x };",
+      "}"
+    ]
+  }
+}

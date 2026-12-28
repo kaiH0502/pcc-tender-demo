@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "id": "taipei",
+      "name": "臺北市住宅及都市更新中心",
+      "url": "https://thurc.org.taipei/ThurcTaipei/Portal/Procurement",
+      "adapter": "taipei-html",
+      "enabled": true
+    },
+    {
+      "id": "newtaipei",
+      "name": "新北市住宅及都市更新中心",
+      "url": "https://www.nthurc.org.tw/procurement/announcements",
+      "adapter": "newtaipei-html",
+      "enabled": true
+    },
+    {
+      "id": "taoyuan",
+      "name": "桃園市住宅及都市更新中心",
+      "url": "https://www.tyhurc.org.tw/TaoyuanColiving/portal/PublicInfo?tab=procurement",
+      "api": "https://www.tyhurc.org.tw/TaoyuanColiving/Portalsvc/api/Procurement/GetPublicProcurementList",
+      "adapter": "taoyuan-public-json",
+      "enabled": true
+    },
+    {
+      "id": "national",
+      "name": "國家住宅及都市更新中心",
+      "url": "https://www.hurc.org.tw/hurc/procurement",
+      "adapter": "national-html",
+      "enabled": true
+    },
+    {
+      "id": "ppp",
+      "name": "財政部促進民間參與公共建設資訊網",
+      "url": "https://ppp.mof.gov.tw/pmof/case/caseQuery/index",
+      "adapter": "pmof",
+      "enabled": true
+    }
+  ]
+}
