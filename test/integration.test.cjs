@@ -34,10 +34,10 @@ test('臺北詳情異常仍保留公告，標示部分結果',async()=>{
 });
 test('Drive 備援只覆蓋配對的四頁快照，手動異動與假資料拒絕寫入',async()=>{
  const names=['初篩通過','全部公告','市場情報','來源狀態'];
- let file=snapshot.workbook(names,names.map(()=>[['測試']])),stamp='1',writes=0;
+ let file=snapshot.workbook(names,names.map(()=>[['測試']])),stamp='1',writes=0,exportsRead=0;
  const s={instance:'demo',book:'demo-book',cache:'demo-cache',ready:true,driveMode:true,stamp};
  const call=async(url,method,body)=>{
-  if(url.includes('/export?'))return file;
+  if(url.includes('/export?')){exportsRead++;return file}
   if(url.includes('/upload/')){
    writes++;
    if(Buffer.isBuffer(body)){file=body;stamp=String(Number(stamp)+1);return {id:s.book,modifiedTime:stamp}}
@@ -50,7 +50,7 @@ test('Drive 備援只覆蓋配對的四頁快照，手動異動與假資料拒�
  const sync=()=>cloud.publish(call,s,data,{version:'test'},()=>{});
  await sync();assert.deepEqual(snapshot.inspect(file).counts,[2,2,1,2]);
  data.day='2026-12-28';data.rows=[];data.status[0].kept=0;
- await sync();const result=snapshot.inspect(file);
+ await sync();assert.equal(exportsRead,3);const result=snapshot.inspect(file);
  assert.deepEqual(result.names,names);assert.equal(result.day,data.day);assert.deepEqual(result.counts,[1,1,1,2]);
  stamp='metadata-only';await sync();
  stamp='user-change';file=snapshot.workbook(names,names.map(()=>[['edited']]));await assert.rejects(sync(),/已被變更/);data.sample=true;await assert.rejects(sync(),/實測/);assert.equal(writes,6);
